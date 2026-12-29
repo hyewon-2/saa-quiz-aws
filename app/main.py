@@ -20,7 +20,9 @@ app.json.ensure_ascii = False  # 한글 문제를 \uXXXX 대신 그대로 보여
 # charset을 명시한다. 없으면 Windows PowerShell 5.1의 Invoke-RestMethod가 ISO-8859-1로 읽어서 한글이 깨진다.
 app.json.mimetype = "application/json; charset=utf-8"
 
-# CI/CD에서 이미지 빌드 시 커밋 SHA를 넣어 준다. 배포 후 새 버전이 떴는지 확인하는 용도.
+# 환경변수 APP_VERSION에서 지금 돌고 있는 앱의 버전(커밋 번호)을 읽는다.
+# 값은 GitHub Actions가 이미지를 만들 때 넣어 주고, 없으면(내 PC) "local"을 쓴다.
+# GET / 응답에 보여 줘서 배포 후 새 버전이 떴는지 확인하는 데 쓴다.
 APP_VERSION = os.environ.get("APP_VERSION", "local")
 
 CATEGORIES = {"compute", "storage", "database", "networking", "security", "integration", "analytics", "management"}
