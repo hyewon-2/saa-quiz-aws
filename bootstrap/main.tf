@@ -149,13 +149,23 @@ data "aws_iam_policy_document" "github_deploy" {
     resources = [aws_ecr_repository.app.arn]
   }
 
+  # 서비스를 바꾸는 권한은 이 프로젝트 서비스 하나로만 제한한다.
+  # 클러스터·서비스 이름은 infra/ecs.tf에서 둘 다 var.project라서, 서비스가 생기기 전에도 ARN을 미리 적을 수 있다.
   statement {
-    sid = "EcsDeploy"
+    sid = "EcsDeployService"
     actions = [
       "ecs:DescribeServices",
+      "ecs:UpdateService",
+    ]
+    resources = ["arn:aws:ecs:${var.region}:${local.account_id}:service/${var.project}/${var.project}"]
+  }
+
+  # 태스크 정의 등록·조회는 AWS가 리소스 지정을 지원하지 않아 "*"만 가능하다.
+  statement {
+    sid = "EcsTaskDefinition"
+    actions = [
       "ecs:DescribeTaskDefinition",
       "ecs:RegisterTaskDefinition",
-      "ecs:UpdateService",
     ]
     resources = ["*"]
   }
