@@ -10,7 +10,33 @@ resource "aws_wafv2_web_acl" "main" {
   default_action {
     allow {}
   }
-
+  # 숨김 파일(.env, .git 등)을 찾는 정찰 요청을 막는다.
+  # 관리형 규칙은 공격 "모양"을 보기 때문에 평범하게 생긴 /.env 요청은 통과했다 (12/30 WAF 로그).
+  rule {
+    name     = "block-dotfiles"
+    priority = 0
+    action {
+      block {}
+    }
+    statement {
+      byte_match_statement {
+        search_string         = "/."
+        positional_constraint = "STARTS_WITH"
+        field_to_match {
+          uri_path {}
+        }
+        text_transformation {
+          priority = 0
+          type     = "URL_DECODE"
+        }
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "block-dotfiles"
+      sampled_requests_enabled   = true
+    }
+  }
   rule {
     name     = "common"
     priority = 1
